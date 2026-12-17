@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restoran-Pizzeria Di Casa · Oborci, Donji Vakuf</title>
+<meta name="description" content="Porodični restoran-pizzeria od 2006. Pizza iz peći, domaće pogačice i jela po narudžbi – 8 km od Donjeg Vakufa, svaki dan 09–23h.">
+<link rel="icon" href="mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Figtree:wght@400;500;600;700&amp;family=Noto+Naskh+Arabic:wght@500;600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1C1714}
+a{color:#F4EDE4}a:hover{color:#CFA551}
+*{box-sizing:border-box}
+[dir="rtl"] *{letter-spacing:0 !important;font-style:normal !important}
+</style>
+<style>html{scroll-behavior:smooth}img{max-width:100%}</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="texts.js"></script>
+<script src="menu.js"></script>
+<script>
+/* Small runtime: the page is drawn from the data in the Component class below.
+   Texts: T (four languages) · Menu: MENU · Reviews: REVIEWS. Edit those, nothing else is needed. */
+class DCLogic { constructor() { this.props = {}; this.state = null; } setState(p) { this.state = Object.assign({}, this.state, p); render(); } }
+class Component extends DCLogic {
+  componentDidMount() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('qr')) {
+        const raw = String((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
+        const local = ['bs', 'hr', 'sr', 'sh', 'en', 'me'];
+        const lang = raw === 'ar' ? 'ar' : raw === 'de' ? 'de' : (raw && local.indexOf(raw) < 0) ? 'en' : 'bs';
+        if (!(this.state && this.state.lang)) this.setState({ lang: lang });
+      }
+      if (window.location.hash === '#meni') {
+        setTimeout(() => { const el = document.getElementById('meni'); if (el) el.scrollIntoView(); }, 150);
+      }
+    } catch (e) {}
+  }
+  renderVals() {
+    const T = window.DICASA_TEXTS;
+    const MENU = window.DICASA_MENU;
+    const REVIEWS = window.DICASA_REVIEWS;
+    const L = (this.state && this.state.lang) || 'bs';
+    const t = {};
+    Object.keys(T).forEach((k) => { t[k] = T[k][L]; });
+    const cat = (this.state && this.state.cat) || 'pizze';
+    const cur0 = MENU.find((c) => c.id === cat) || MENU[0];
+    const langs = [['bs', 'BS'], ['en', 'EN'], ['de', 'DE'], ['ar', 'عربي']].map((p) => ({ label: p[1], active: p[0] === L, idle: p[0] !== L, pick: () => this.setState({ lang: p[0] }) }));
+    return {
+      reviews: REVIEWS, hasReviews: REVIEWS.length > 0,
+      t: t, lang: L, dir: L === 'ar' ? 'rtl' : 'ltr', langs: langs,
+      cats: MENU.map((c) => ({ label: c.label[L], active: c.id === cur0.id, idle: c.id !== cur0.id, pick: () => this.setState({ cat: c.id }) })),
+      cur: { label: cur0.label[L], img: cur0.img, cap: cur0.cap[L], note: cur0.note[L], hasNote: !!cur0.note[L],
+        items: cur0.items.map((i) => ({ name: i.name[L], bsName: i.name.bs, showBs: L === 'ar', price: i.price, desc: i.desc[L], hasDesc: !!i.desc[L] })) }
+    };
+  }
+}
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var acts = [];
+function reg(f) { acts.push(f); return acts.length - 1; }
+function view(V) { return `<div dir="${esc(V.dir)}" lang="${esc(V.lang)}" style="width: 100%; background: #1C1714; color: #F4EDE4; font-family: Figtree, 'Noto Sans Arabic', system-ui, sans-serif; font-size: 18px; line-height: 1.6">
+
+  <!-- HEADER -->
+  <header style="background: #1C1714; border-bottom: 1px solid #3A302A">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+      <a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none" aria-label="Di Casa – početna">
+        <img src="mark.png" alt="" style="height: 46px; width: auto">
+        <img src="wordmark.png" alt="Di Casa" style="height: 28px; width: auto">
+      </a>
+      <nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-weight: 600; font-size: 16px">
+        <a href="#meni" style="text-decoration: none; padding: 10px 0">${esc(V.t.nav_menu)}</a>
+        <a href="#o-nama" style="text-decoration: none; padding: 10px 0">${esc(V.t.nav_about)}</a>
+        <a href="#ambijent" style="text-decoration: none; padding: 10px 0">${esc(V.t.nav_amb)}</a>
+        <a href="#apartmani" style="text-decoration: none; padding: 10px 0">${esc(V.t.nav_stay)}</a>
+        <a href="#dolazak" style="text-decoration: none; padding: 10px 0">${esc(V.t.nav_visit)}</a>
+        <div role="group" aria-label="${esc(V.t.lang_label)}" style="display: flex; gap: 4px">
+          ${(V.langs||[]).map((l)=>`
+            ${l.active ? `
+              <button type="button" aria-pressed="true" data-act="${reg(l.pick)}" style="font: inherit; font-size: 14px; font-weight: 700; min-width: 44px; min-height: 40px; padding: 6px 10px; border-radius: 8px; cursor: pointer; background: #CFA551; color: #1C1714; border: 1px solid #CFA551">${esc(l.label)}</button>
+            ` : ""}
+            ${l.idle ? `
+              <button type="button" aria-pressed="false" data-act="${reg(l.pick)}" style="font: inherit; font-size: 14px; font-weight: 600; min-width: 44px; min-height: 40px; padding: 6px 10px; border-radius: 8px; cursor: pointer; background: transparent; color: #F4EDE4; border: 1px solid #6B5442">${esc(l.label)}</button>
+            ` : ""}
+          `).join("")}
+        </div>
+        <a href="tel:+38730261402" style="background: #B8141B; color: #FFFFFF; text-decoration: none; padding: 11px 20px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; gap: 8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+          ${esc(V.t.reserve)}
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="top" style="max-width: 1240px; margin: 0 auto; padding: 64px 24px 80px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+    <div style="flex: 1 1 460px; min-width: 0">
+      <p style="margin: 0 0 18px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #CFA551">${esc(V.t.hero_eyebrow)}</p>
+      <h1 style="margin: 0; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: clamp(48px, 6.4vw, 84px); line-height: 1.02; letter-spacing: -0.02em">${esc(V.t.h1a)}<br><em style="font-weight: 500; color: #F0605A">${esc(V.t.h1b)}</em></h1>
+      <p style="margin: 26px 0 0; max-width: 500px; font-size: 19px; color: #D8CEC3">${esc(V.t.hero_p)}</p>
+      <div style="margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px">
+        <a href="tel:+38730261402" style="background: #CFA551; color: #1C1714; text-decoration: none; font-weight: 600; padding: 16px 28px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center">${esc(V.t.cta_reserve)} 030 261 402</a>
+        <a href="#meni" style="border: 2px solid #6B5442; text-decoration: none; font-weight: 600; padding: 14px 26px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center">${esc(V.t.cta_menu)}</a>
+      </div>
+      <div style="margin-top: 36px; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 15px; color: #D8CEC3">
+        <span style="display: inline-flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg><strong>4,7</strong> · ${esc(V.t.badge_reviews)}</span>
+        <span>${esc(V.t.badge_hours)}</span>
+        <span>${esc(V.t.badge_pay)}</span>
+      </div>
+    </div>
+    <div style="flex: 1 1 520px; min-width: 0; position: relative; padding: 0 0 48px 0">
+      <img src="interior_main.jpg" alt="Unutrašnjost restorana Di Casa: drveni stropovi, cigla i karirane zavjese" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; display: block">
+      <div style="position: absolute; left: 0; bottom: 0; width: 46%; background: #FFFFFF; padding: 10px 10px 34px; border-radius: 6px; box-shadow: 0 16px 34px rgba(0,0,0,0.45); transform: rotate(-3deg)">
+        <img src="food_spread.jpg" alt="Pizza, burger i pogačice na drvenom stolu" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block">
+        <div style="position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-style: italic; font-size: 15px; color: #4E3B2C">${esc(V.t.polaroid)}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAID BAND -->
+  <div aria-hidden="true" style="height: 18px; background-color: #6E2228; background-image: repeating-linear-gradient(90deg, rgba(30,36,64,0.55) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgba(246,237,224,0.18) 0 3px, transparent 3px 9px)"></div>
+
+  <!-- MENU -->
+  <section id="meni" style="background: #241C17; color: #F4EDE4; border-top: 1px solid #3A302A; border-bottom: 1px solid #3A302A">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 32px">
+        <div>
+          <p style="margin: 0 0 12px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #CFA551">${esc(V.t.nav_menu)}</p>
+          <h2 style="margin: 0; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: clamp(36px, 4.6vw, 56px); line-height: 1.05">${esc(V.t.menu_h2)}</h2>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 12px">
+          <div role="group" aria-label="${esc(V.t.lang_label)}" style="display: flex; gap: 6px">
+            ${(V.langs||[]).map((l)=>`
+              ${l.active ? `
+                <button type="button" aria-pressed="true" data-act="${reg(l.pick)}" style="font: inherit; font-size: 15px; font-weight: 700; min-width: 48px; min-height: 44px; padding: 8px 12px; border-radius: 10px; cursor: pointer; background: #CFA551; color: #1C1714; border: 1px solid #CFA551">${esc(l.label)}</button>
+              ` : ""}
+              ${l.idle ? `
+                <button type="button" aria-pressed="false" data-act="${reg(l.pick)}" style="font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 44px; padding: 8px 12px; border-radius: 10px; cursor: pointer; background: transparent; color: #F4EDE4; border: 1px solid #8A7260">${esc(l.label)}</button>
+              ` : ""}
+            `).join("")}
+          </div>
+          <p style="margin: 0; max-width: 360px; color: #D9C7AE; font-size: 16px">${esc(V.t.menu_note)}</p>
+        </div>
+      </div>
+      <div style="background: #F6EDE0; color: #2E1D13; border-radius: 24px; padding: 28px; display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; flex: 1 1 100%; padding-bottom: 24px; border-bottom: 1px solid #E3D3BD" role="group" aria-label="${esc(V.t.cats_label)}">
+          ${(V.cats||[]).map((c)=>`
+            ${c.active ? `
+              <button type="button" aria-pressed="true" data-act="${reg(c.pick)}" style="font: inherit; font-size: 15px; font-weight: 700; padding: 10px 18px; min-height: 44px; border-radius: 999px; cursor: pointer; background: #2E1D13; color: #F6EDE0; border: 1.5px solid #2E1D13">${esc(c.label)}</button>
+            ` : ""}
+            ${c.idle ? `
+              <button type="button" aria-pressed="false" data-act="${reg(c.pick)}" style="font: inherit; font-size: 15px; font-weight: 600; padding: 10px 18px; min-height: 44px; border-radius: 999px; cursor: pointer; background: #FFFFFF; color: #2E1D13; border: 1.5px solid #B9A68E">${esc(c.label)}</button>
+            ` : ""}
+          `).join("")}
+        </div>
+        <figure style="margin: 0; flex: 1 1 320px; min-width: 0">
+          <img src="${esc(V.cur.img)}" alt="${esc(V.cur.cap)}" style="width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; display: block">
+          <figcaption style="margin-top: 10px; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-style: italic; font-size: 16px; color: #6B5847">${esc(V.cur.cap)}</figcaption>
+        </figure>
+        <div style="flex: 2 1 520px; min-width: 0">
+          <h3 style="margin: 0 0 6px; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: 32px">${esc(V.cur.label)}</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 40px">
+            ${(V.cur.items||[]).map((d)=>`
+              <div style="padding: 14px 0; border-bottom: 1px solid #E3D3BD">
+                <div style="display: flex; align-items: baseline; gap: 10px">
+                  <span style="font-weight: 600; font-size: 18px">${esc(d.name)}</span>
+                  <span style="flex-grow: 1; border-bottom: 2px dotted #CDB89B; transform: translateY(-5px)"></span>
+                  <span style="font-weight: 700; white-space: nowrap; color: #B8141B">${esc(d.price)}</span>
+                </div>
+                ${d.showBs ? `
+                  <div dir="ltr" lang="bs" style="text-align: right; font-size: 14px; font-weight: 700; color: #8A5A2B; margin-top: 2px">${esc(d.bsName)}</div>
+                ` : ""}
+                ${d.hasDesc ? `
+                  <div style="font-size: 15px; color: #6B5847; margin-top: 2px">${esc(d.desc)}</div>
+                ` : ""}
+              </div>
+            `).join("")}
+          </div>
+          ${V.cur.hasNote ? `
+            <p style="margin: 20px 0 0; font-size: 15px; color: #6B5847">${esc(V.cur.note)}</p>
+          ` : ""}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAID BAND -->
+  <div aria-hidden="true" style="height: 18px; background-color: #6E2228; background-image: repeating-linear-gradient(90deg, rgba(30,36,64,0.55) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgba(246,237,224,0.18) 0 3px, transparent 3px 9px)"></div>
+
+  <!-- ABOUT -->
+  <section id="o-nama" style="max-width: 1240px; margin: 0 auto; padding: 104px 24px 104px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+    <div style="flex: 1 1 520px; min-width: 0">
+      <p style="margin: 0 0 12px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #CFA551">${esc(V.t.about_eyebrow)}</p>
+      <h2 style="margin: 0 0 28px; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: clamp(36px, 4.6vw, 56px); line-height: 1.05">${esc(V.t.about_h2a)} <em style="font-weight: 500">${esc(V.t.about_h2b)}</em></h2>
+      <p style="margin: 0; color: #D8CEC3">${esc(V.t.about_p1)}</p>
+      <p style="margin: 16px 0 0; color: #D8CEC3">${esc(V.t.about_p2a)}<strong style="color: #F4EDE4">${esc(V.t.about_p2b)}</strong>.</p>
+      <p style="margin: 16px 0 0; color: #D8CEC3">${esc(V.t.about_p3)}</p>
+      <p style="margin: 22px 0 0; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-style: italic; font-size: 26px; color: #CFA551">${esc(V.t.welcome)}</p>
+      <div style="margin-top: 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+        <div style="border-top: 2px solid #CFA551; padding-top: 12px"><div style="font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: 34px; line-height: 1">2006.</div><div style="font-size: 14px; color: #B9ADA0; margin-top: 6px">${esc(V.t.stat1)}</div></div>
+        <div style="border-top: 2px solid #CFA551; padding-top: 12px"><div style="font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: 34px; line-height: 1">4,7</div><div style="font-size: 14px; color: #B9ADA0; margin-top: 6px">${esc(V.t.stat2)}</div></div>
+        <div style="border-top: 2px solid #CFA551; padding-top: 12px"><div style="font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: 34px; line-height: 1">7/7</div><div style="font-size: 14px; color: #B9ADA0; margin-top: 6px">${esc(V.t.stat3)}</div></div>
+      </div>
+    </div>
+    <figure style="margin: 0; flex: 1 1 420px; min-width: 0">
+      <img src="pogacica.jpg" alt="Pogačica, prepoznatljivo jelo restorana Di Casa" style="width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; display: block">
+      <figcaption style="margin-top: 12px; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-style: italic; font-size: 17px; color: #B9ADA0">${esc(V.t.about_cap)}</figcaption>
+    </figure>
+  </section>
+
+  <!-- PLAID BAND -->
+  <div aria-hidden="true" style="height: 18px; background-color: #6E2228; background-image: repeating-linear-gradient(90deg, rgba(30,36,64,0.55) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgba(246,237,224,0.18) 0 3px, transparent 3px 9px)"></div>
+
+  <!-- REVIEWS -->
+  <section id="recenzije" style="max-width: 1240px; margin: 0 auto; padding: 104px 24px 104px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px">
+      <div>
+        <p style="margin: 0 0 12px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #CFA551">${esc(V.t.rev_eyebrow)}</p>
+        <h2 style="margin: 0; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: clamp(36px, 4.6vw, 56px); line-height: 1.05">${esc(V.t.rev_h2)}</h2>
+      </div>
+      <div style="display: flex; align-items: center; gap: 18px">
+        <div style="font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: 72px; line-height: 1">4,7</div>
+        <div>
+          <div style="display: flex; gap: 3px" role="img" aria-label="4,7 / 5"><svg width="22" height="22" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg></div>
+          <div style="margin-top: 6px; font-size: 15px; color: #B9ADA0">${esc(V.t.rev_count)}</div>
+        </div>
+      </div>
+    </div>
+    ${V.hasReviews ? `
+      <div style="margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
+        ${(V.reviews||[]).map((r)=>`
+          <figure style="margin: 0; background: #2B231E; border: 1px solid #3A302A; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+            <div style="display: flex; gap: 3px" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#CFA551" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"></path></svg></div>
+            <blockquote dir="ltr" lang="bs" style="margin: 0; font-family: Fraunces, Georgia, serif; font-size: 17px; line-height: 1.55; color: #F4EDE4">„${esc(r.quote)}"</blockquote>
+            <figcaption dir="ltr" style="margin-top: auto; font-size: 15px; color: #B9ADA0"><strong style="color: #F4EDE4; font-weight: 600">${esc(r.who)}</strong> · Google
+              ${r.hasNote ? `<span style="display: block; font-size: 13px; margin-top: 2px">${esc(r.note)}</span>` : ""}
+            </figcaption>
+          </figure>
+        `).join("")}
+      </div>
+    ` : ""}
+    <div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px">
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Restoran+Di+Casa+Oborci+Donji+Vakuf" target="_blank" rel="noopener" style="background: #CFA551; color: #1C1714; text-decoration: none; font-weight: 700; padding: 16px 28px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center">${esc(V.t.rev_read)}</a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Restoran+Di+Casa+Oborci+Donji+Vakuf" target="_blank" rel="noopener" style="border: 2px solid #6B5442; color: #F4EDE4; text-decoration: none; font-weight: 600; padding: 14px 26px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center">${esc(V.t.rev_write)}</a>
+    </div>
+  </section>
+
+  <!-- PLAID BAND -->
+  <div aria-hidden="true" style="height: 18px; background-color: #6E2228; background-image: repeating-linear-gradient(90deg, rgba(30,36,64,0.55) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgba(246,237,224,0.18) 0 3px, transparent 3px 9px)"></div>
+
+  <!-- AMBIENCE -->
+  <section id="ambijent" style="max-width: 1240px; margin: 0 auto; padding: 104px 24px 104px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px">
+      <div style="max-width: 640px">
+        <p style="margin: 0 0 12px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #CFA551">${esc(V.t.nav_amb)}</p>
+        <h2 style="margin: 0; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: clamp(36px, 4.6vw, 56px); line-height: 1.05">${esc(V.t.amb_h2a)} <em style="font-weight: 500">${esc(V.t.amb_h2b)}</em></h2>
+      </div>
+      <p style="margin: 0; max-width: 440px; color: #D8CEC3">${esc(V.t.amb_p)}</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <img src="interior_hall.jpg" alt="Duga sala sa drvenim stropom i stolovima" style="flex: 2 1 480px; min-width: 0; height: 300px; object-fit: cover; border-radius: 16px; display: block">
+        <img src="interior_wall.jpg" alt="Zid od cigle sa fenjerima i vinovom lozom od kovanog željeza" style="flex: 1 1 280px; min-width: 0; height: 300px; object-fit: cover; border-radius: 16px; display: block">
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <img src="interior_scale.jpg" alt="Stara vaga od kovanog željeza iznad stolova" style="flex: 1 1 280px; min-width: 0; height: 300px; object-fit: cover; border-radius: 16px; display: block">
+        <img src="interior_corner.jpg" alt="Kutak sa kariranim zavjesama i drvenim klupama" style="flex: 1 1 280px; min-width: 0; height: 300px; object-fit: cover; border-radius: 16px; display: block">
+        <img src="interior_dzezva.jpg" alt="Bakrena džezva i ogledalo od kovanog željeza" style="flex: 1 1 280px; min-width: 0; height: 300px; object-fit: cover; border-radius: 16px; display: block">
+      </div>
+    </div>
+  </section>
+
+  <!-- GUEST STORIES BAND -->
+  <section style="background: #6E2228; color: #F4EDE4">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 56px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+      <div style="max-width: 720px">
+        <h2 style="margin: 0; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1">${esc(V.t.band_h2)}</h2>
+        <p style="margin: 10px 0 0; color: #F0DCCB">${esc(V.t.band_p)}</p>
+      </div>
+      <a href="https://www.instagram.com/dicasa_restoran/" style="background: #F4EDE4; color: #6E2228; text-decoration: none; font-weight: 700; padding: 14px 26px; border-radius: 999px; min-height: 48px; display: inline-flex; align-items: center">@dicasa_restoran</a>
+    </div>
+  </section>
+
+  <!-- GARDEN -->
+  <section style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 96px">
+    <div style="border-radius: 24px; overflow: hidden; display: flex; flex-wrap: wrap; background: #2B231E; border: 1px solid #3A302A">
+      <img src="garden_gazebo.jpg" alt="Mjesta u hladovini u bašti, u pozadini dječije igralište" style="flex: 3 1 520px; min-width: 0; min-height: 320px; object-fit: cover; display: block">
+      <div style="flex: 2 1 340px; min-width: 0; padding: 40px">
+        <p style="margin: 0 0 12px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #CFA551">${esc(V.t.garden_eyebrow)}</p>
+        <h3 style="margin: 0; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: 36px; line-height: 1.1">${esc(V.t.garden_h3)}</h3>
+        <p style="margin: 14px 0 0; color: #D8CEC3">${esc(V.t.garden_p)}</p>
+        <div style="margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px 24px; font-size: 16px">
+          <div><div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #CFA551">${esc(V.t.lbl_season)}</div><div style="font-weight: 600; color: #F4EDE4">${esc(V.t.garden_season)}</div></div>
+          <div><div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #CFA551">${esc(V.t.lbl_hours)}</div><div style="font-weight: 600; color: #F4EDE4">${esc(V.t.garden_hours)}</div></div>
+          <div><div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #CFA551">${esc(V.t.lbl_where)}</div><div style="font-weight: 600; color: #F4EDE4">${esc(V.t.garden_where)}</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 16px">
+      <img src="garden_path.jpg" alt="Popločana staza kroz baštu u hladovini" style="flex: 1 1 380px; min-width: 0; height: 320px; object-fit: cover; border-radius: 16px; display: block">
+      <img src="garden_wide.jpg" alt="Bašta u hladovini, sa zelenilom ispod šumovitog brda" style="flex: 1 1 380px; min-width: 0; height: 320px; object-fit: cover; border-radius: 16px; display: block">
+    </div>
+  </section>
+
+  <!-- PLAID BAND -->
+  <div aria-hidden="true" style="height: 18px; background-color: #6E2228; background-image: repeating-linear-gradient(90deg, rgba(30,36,64,0.55) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgba(246,237,224,0.18) 0 3px, transparent 3px 9px)"></div>
+
+  <!-- STAY -->
+  <section id="apartmani" style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 96px">
+    <div style="border: 1px solid #D2A08C; border-radius: 24px; overflow: hidden; display: flex; flex-wrap: wrap; background: #241C17">
+      <div style="flex: 1 1 440px; min-width: 0; padding: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px">
+        <p style="margin: 0; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #D2A08C">${esc(V.t.stay_eyebrow)}</p>
+        <h2 style="margin: 0"><img src="dicasa_dreams_logo.png" alt="${esc(V.t.stay_h2)}" style="height: 130px; width: auto; display: block"></h2>
+        <p style="margin: 0; max-width: 520px; color: #D8CEC3">${esc(V.t.stay_p)}</p>
+        <a href="https://www.booking.com/hotel/ba/apartmani-di-casa-dreams.html" target="_blank" rel="noopener" style="margin-top: 6px; background: #D2A08C; color: #1C1714; text-decoration: none; font-weight: 700; padding: 16px 28px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center; gap: 10px">${esc(V.t.stay_btn)}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+        </a>
+      </div>
+      <img src="apartment_room.jpg" alt="Soba u apartmanima Di Casa Dreams: bračni krevet, drveni namještaj i okrugla ogledala" style="flex: 1 1 440px; min-width: 0; min-height: 340px; object-fit: cover; display: block">
+    </div>
+  </section>
+
+  <!-- PLAID BAND -->
+  <div aria-hidden="true" style="height: 18px; background-color: #6E2228; background-image: repeating-linear-gradient(90deg, rgba(30,36,64,0.55) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgba(246,237,224,0.18) 0 3px, transparent 3px 9px)"></div>
+
+  <!-- VISIT -->
+  <section id="dolazak" style="max-width: 1240px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+    <img src="exterior.jpg" alt="Restoran Di Casa izvana, u predvečerje" style="flex: 1 1 480px; min-width: 0; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 22px; display: block">
+    <div style="flex: 1 1 420px; min-width: 0">
+      <p style="margin: 0 0 12px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #CFA551">${esc(V.t.nav_visit)}</p>
+      <h2 style="margin: 0; font-family: Fraunces, 'Noto Naskh Arabic', Georgia, serif; font-weight: 600; font-size: clamp(36px, 4.6vw, 56px); line-height: 1.05">${esc(V.t.visit_h2a)} <em style="font-weight: 500">${esc(V.t.visit_h2b)}</em></h2>
+      <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; font-size: 17px">
+        <div><div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #CFA551">${esc(V.t.lbl_addr)}</div>Oborci bb<br>70220 Donji Vakuf</div>
+        <div><div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #CFA551">${esc(V.t.lbl_hours)}</div>${esc(V.t.hours_v)}<br>09:00 – 23:00</div>
+        <div><div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #CFA551">${esc(V.t.reserve)}</div><a href="tel:+38730261402">030 261 402</a><br><a href="tel:+38761187407">061 187 407</a></div>
+        <div><div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #CFA551">${esc(V.t.lbl_pay)}</div>${esc(V.t.pay_v1)}<br>${esc(V.t.pay_v2)}</div>
+      </div>
+      <p style="margin: 24px 0 0; color: #D8CEC3">${esc(V.t.visit_p)}</p>
+      <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Restoran+Di+Casa+Oborci+Donji+Vakuf" style="background: #CFA551; color: #1C1714; text-decoration: none; font-weight: 600; padding: 16px 28px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center">${esc(V.t.btn_nav)}</a>
+        <a href="tel:+38730261402" style="border: 2px solid #6B5442; text-decoration: none; font-weight: 600; padding: 14px 26px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center">${esc(V.t.btn_call)}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="background: #15110E; color: #D9C7AE">
+    <div aria-hidden="true" style="height: 12px; background-color: #6E2228; background-image: repeating-linear-gradient(90deg, rgba(30,36,64,0.55) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgba(246,237,224,0.18) 0 3px, transparent 3px 9px)"></div>
+    <div style="max-width: 1240px; margin: 0 auto; padding: 48px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px; font-size: 15px">
+      <img src="logo_light.png" alt="Di Casa restoran-pizzeria" style="height: 110px; width: auto">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span>Oborci bb, 70220 Donji Vakuf</span>
+        <span><a href="tel:+38730261402" style="color: #F4EDE4">030 261 402</a> · <a href="tel:+38761187407" style="color: #F4EDE4">061 187 407</a></span>
+        <a href="mailto:info@dicasa.ba" style="color: #F4EDE4">info@dicasa.ba</a>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 24px">
+        <a href="https://www.instagram.com/dicasa_restoran/" style="color: #F4EDE4; padding: 10px 0">Instagram</a>
+        <a href="https://www.facebook.com/RestoranPizzeriaDiCasa/" style="color: #F4EDE4; padding: 10px 0">Facebook</a>
+      </div>
+    </div>
+  </footer>
+</div>`; }
+var comp = new Component();
+function render() { acts = []; document.getElementById('app').innerHTML = view(comp.renderVals()); }
+document.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) { e.preventDefault(); acts[+b.getAttribute('data-act')](); } });
+render();
+if (comp.componentDidMount) comp.componentDidMount();
+</script>
+</body>
+</html>
